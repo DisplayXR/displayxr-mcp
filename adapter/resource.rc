@@ -3,9 +3,8 @@
 
 #include <winver.h>
 
-// Explorer/file icon — the shared DisplayXR app tile (white mark on dark
-// rounded rect, legible on both light and dark Explorer themes). Same asset
-// as displayxr-runtime/assets/displayxr_app.ico.
+// Explorer/file icon — the DisplayXR v3 app tile (brand icon set v3). The
+// installer's MUI_ICON uses the same file.
 1 ICON "../assets/displayxr_app.ico"
 
 VS_VERSION_INFO VERSIONINFO
