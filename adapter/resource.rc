@@ -21,12 +21,12 @@ BEGIN
         BLOCK "040904B0"
         BEGIN
             VALUE "CompanyName",      "The DisplayXR Project"
-            VALUE "FileDescription",  "DisplayXR MCP Adapter"
+            VALUE "FileDescription",  "DXR MCP Tools adapter"
             VALUE "FileVersion",      "1.0.0.0"
             VALUE "InternalName",     "displayxr-mcp"
             VALUE "LegalCopyright",   "Copyright 2026 The DisplayXR Project and its contributors"
             VALUE "OriginalFilename", "displayxr-mcp.exe"
-            VALUE "ProductName",      "DisplayXR MCP"
+            VALUE "ProductName",      "DXR MCP Tools"
             VALUE "ProductVersion",   "1.0.0.0"
         END
     END

@@ -77,7 +77,7 @@
 ;--------------------------------
 ; General Attributes
 
-Name "DisplayXR MCP Tools ${VERSION}"
+Name "DXR MCP Tools ${VERSION}"
 !ifdef INNER
 	; Throwaway inner installer: only emits the uninstaller to %TEMP%.
 	OutFile "$%TEMP%\DisplayXRMCPSetup_inner.exe"
@@ -131,7 +131,7 @@ ShowUninstDetails show
 ;--------------------------------
 ; Installer Section
 
-Section "DisplayXR MCP Tools" SecMCP
+Section "DXR MCP Tools" SecMCP
 	SectionIn RO  ; Required section
 
 	; Force 64-bit registry view so HKLM\Software\DisplayXR\* lands in
@@ -189,7 +189,7 @@ Section "DisplayXR MCP Tools" SecMCP
 
 	; Add/Remove Programs entry.
 	WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\DisplayXRMCP" \
-		"DisplayName" "DisplayXR MCP Tools"
+		"DisplayName" "DXR MCP Tools"
 	WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\DisplayXRMCP" \
 		"UninstallString" "$\"$INSTDIR\Uninstall-MCP.exe$\""
 	WriteRegStr HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\DisplayXRMCP" \
@@ -275,7 +275,7 @@ Function .onInit
 !endif
 	; 64-bit Windows check.
 	${IfNot} ${RunningX64}
-		MessageBox MB_ICONSTOP "DisplayXR MCP Tools requires 64-bit Windows."
+		MessageBox MB_ICONSTOP "DXR MCP Tools requires 64-bit Windows."
 		Abort
 	${EndIf}
 
@@ -291,7 +291,7 @@ Function .onInit
 			"DisplayXR Runtime is not installed yet.$\r$\n$\r$\n\
 			The MCP adapter on its own has nothing to attach to. \
 			Install the runtime (and the shell, if you want workspace control) for the capability to do anything.$\r$\n$\r$\n\
-			Continue installing MCP Tools anyway?" \
+			Continue installing DXR MCP Tools anyway?" \
 			IDOK +2
 		Abort
 	${EndIf}
@@ -309,9 +309,9 @@ FunctionEnd
 ; Version Information
 
 VIProductVersion "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}.0"
-VIAddVersionKey "ProductName" "DisplayXR MCP Tools"
+VIAddVersionKey "ProductName" "DXR MCP Tools"
 VIAddVersionKey "CompanyName" "DisplayXR"
 VIAddVersionKey "LegalCopyright" "Copyright (c) 2026 DisplayXR"
-VIAddVersionKey "FileDescription" "DisplayXR MCP Tools Installer"
+VIAddVersionKey "FileDescription" "DXR MCP Tools Installer"
 VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "ProductVersion" "${VERSION}"

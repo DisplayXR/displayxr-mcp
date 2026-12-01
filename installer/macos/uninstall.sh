@@ -14,7 +14,7 @@
 
 set -e
 
-echo "=== DisplayXR MCP Tools Uninstaller ==="
+echo "=== DXR MCP Tools Uninstaller ==="
 
 echo "Removing /usr/local/bin/displayxr-mcp..."
 sudo rm -f /usr/local/bin/displayxr-mcp
@@ -29,4 +29,4 @@ echo "Forgetting installer receipt..."
 # Identifier must match the --identifier value in build_installer.sh.
 sudo pkgutil --forget com.displayxr.mcp 2>/dev/null || true
 
-echo "=== DisplayXR MCP Tools uninstalled ==="
+echo "=== DXR MCP Tools uninstalled ==="
