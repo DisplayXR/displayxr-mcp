@@ -19,8 +19,12 @@
 # `Enabled` is written by the postinstall script (not staged) so the
 # capability bit is owned root:wheel regardless of who staged the payload.
 #
-# The .pkg is ad-hoc signed only. Full Developer ID signing is a parallel
-# effort tracked in DisplayXR/displayxr-runtime#280.
+# Signing (DisplayXR/displayxr-runtime#280): the payload is signed by
+# scripts/macos_sign_notarize.sh sign-tree as the last step before pkgbuild:
+# Developer ID + hardened runtime + secure timestamp when
+# DXR_MACOS_APP_IDENTITY is set (CI on release tags), ad-hoc otherwise, which
+# is what every contributor and fork-PR build gets. The product archive is
+# signed + notarized afterwards by CI (.github/workflows/build.yml), not here.
 
 set -euo pipefail
 
@@ -62,11 +66,6 @@ mkdir -p "$BIN_DIR" "$CAP_DIR"
 cp "$ADAPTER_BIN" "$BIN_DIR/displayxr-mcp"
 chmod 0755 "$BIN_DIR/displayxr-mcp"
 
-# Ad-hoc re-sign in case the cmake-built binary lost its signature in
-# transit (e.g. across a tar archive in CI). `codesign --force --sign -`
-# is a no-op-equivalent for already-correctly-signed binaries.
-codesign --force --sign - "$BIN_DIR/displayxr-mcp" 2>/dev/null || true
-
 # Companion metadata. Enabled is intentionally NOT staged — postinstall
 # writes it as root so the gate file is root:wheel 0644 regardless of who
 # ran this script. See installer/macos/scripts/postinstall.
@@ -76,6 +75,25 @@ chmod 0644 "$CAP_DIR/AdapterPath" "$CAP_DIR/Version"
 
 # Strip stray AppleDouble metadata if any crept in.
 find "$PAYLOAD_ROOT" \( -name '._*' -o -name '.DS_Store' \) -delete
+
+# --- Final code signature on the payload ----------------------------------
+# MUST stay the last thing that touches the payload: any edit to the Mach-O
+# after this breaks the seal. The adapter needs no entitlements (it links only
+# libSystem and loads no plug-ins), so it gets the hardened runtime alone.
+# With DXR_MACOS_SIGN_FALLBACK=adhoc (CI on signed builds) a failed Developer
+# ID signature (typically Apple's timestamp server) degrades to ad-hoc instead
+# of failing the build, and is recorded in $DXR_MACOS_SIGN_STATUS_FILE so CI
+# does not try to notarize it. Signing never gates publishing.
+SIGN="$SCRIPT_DIR/../../scripts/macos_sign_notarize.sh"
+if ! bash "$SIGN" sign-tree "$PAYLOAD_ROOT"; then
+    if [ -n "${DXR_MACOS_APP_IDENTITY:-}" ] && [ "${DXR_MACOS_SIGN_FALLBACK:-}" = "adhoc" ]; then
+        echo "::warning::Developer ID signing of displayxr-mcp failed - falling back to ad-hoc; this .pkg will NOT be notarized"
+        [ -n "${DXR_MACOS_SIGN_STATUS_FILE:-}" ] && echo "adhoc-fallback" >> "$DXR_MACOS_SIGN_STATUS_FILE"
+        DXR_MACOS_APP_IDENTITY="" bash "$SIGN" sign-tree "$PAYLOAD_ROOT"
+    else
+        exit 1
+    fi
+fi
 
 # --- pkgbuild: component package ------------------------------------------
 COMPONENT_PKG="$WORK_DIR/mcp.pkg"

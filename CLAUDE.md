@@ -133,6 +133,15 @@ git tag -a vX.Y.Z -m "release notes ..."
 git push origin vX.Y.Z
 ```
 
+**macOS signing.** On a `v*` tag `build.yml` signs the adapter (Developer ID
++ hardened runtime), then productsigns, notarizes and staples the `.pkg`, using
+the org-level secrets and `scripts/macos_sign_notarize.sh` (a verbatim copy of
+`displayxr-runtime`'s; spec: that repo's `docs/specs/runtime/release-signing.md`
+§ *macOS*). PRs, forks and `main` pushes build the same `.pkg` unsigned. Signing
+never gates publishing: a failure ships the unsigned `.pkg` with a `::warning::`,
+so check the job summary ("macOS installer signature") after a release. Test the
+lane without a tag: `gh workflow run build.yml -f sign=true` (publishes nothing).
+
 **There is no version number to bump.** The tag is the one source:
 `cmake/DisplayXRMCPVersion.cmake` runs `git describe` before `project()`,
 so `PROJECT_VERSION` (installer names, `Capabilities\MCP\Version`) and
